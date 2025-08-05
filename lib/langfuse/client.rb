@@ -10,10 +10,11 @@ module Langfuse
     attr_reader :public_key, :secret_key, :host, :debug, :timeout, :retries, :flush_interval, :auto_flush
 
     def initialize(public_key: nil, secret_key: nil, host: nil, debug: false, timeout: 30, retries: 3,
-                   flush_interval: nil, auto_flush: nil)
+                   flush_interval: nil, auto_flush: nil, environment: nil)
       @public_key = public_key || ENV['LANGFUSE_PUBLIC_KEY'] || Langfuse.configuration.public_key
       @secret_key = secret_key || ENV['LANGFUSE_SECRET_KEY'] || Langfuse.configuration.secret_key
       @host = host || ENV['LANGFUSE_HOST'] || Langfuse.configuration.host
+      @environment = environment || ENV['LANGFUSE_TRACING_ENVIRONMENT'] || Langfuse.configuration.environment
       @debug = debug || Langfuse.configuration.debug
       @timeout = timeout || Langfuse.configuration.timeout
       @retries = retries || Langfuse.configuration.retries
@@ -38,6 +39,7 @@ module Langfuse
       Trace.new(
         client: self,
         id: id || Utils.generate_id,
+        environment: @environment,
         name: name,
         user_id: user_id,
         session_id: session_id,
@@ -69,6 +71,7 @@ module Langfuse
         status_message: status_message,
         parent_observation_id: parent_observation_id,
         version: version,
+        environment: @environment,
         **kwargs
       )
     end
@@ -118,6 +121,17 @@ module Langfuse
       )
     end
 
+    def get_prompts
+      path = "/api/public/v2/prompts"
+      response_data = get(path).body['data']
+
+      prompts = []
+      response_data.map do |prompt_data|
+        prompts << Prompt.new(prompt_data)
+      end
+      prompts
+    end
+
     # Prompt operations
     def get_prompt(name, version: nil, label: nil, cache_ttl_seconds: 60)
       cache_key = "prompt:#{name}:#{version}:#{label}"
@@ -126,7 +140,7 @@ module Langfuse
         return cached_prompt[:prompt]
       end
 
-      path = "/api/public/v2/prompts/#{name}"
+      path = "/api/public/v2/prompts/#{CGI.escape(name)}"
       params = {}
       params[:version] = version if version
       params[:label] = label if label
@@ -301,7 +315,7 @@ module Langfuse
 
       begin
         response = post('/api/public/ingestion', batch_data)
-        puts "Flushed #{valid_events.length} events" if @debug
+        puts "Flushed #{valid_events.length} events #{response.inspect}" if @debug
         response
       rescue StandardError => e
         puts "Failed to flush events: #{e.message}" if @debug
