@@ -5,7 +5,7 @@ module Langfuse
 
     def initialize(client:, id:, name: nil, user_id: nil, session_id: nil, version: nil,
                    release: nil, input: nil, output: nil, metadata: nil, tags: nil,
-                   timestamp: nil, **kwargs)
+                   timestamp: nil, prompt_name: nil, **kwargs)
       @client = client
       @id = id
       @name = name
@@ -18,6 +18,7 @@ module Langfuse
       @metadata = metadata || {}
       @tags = tags || []
       @timestamp = timestamp
+      @prompt_name = prompt_name
       @kwargs = kwargs
 
       # Create the trace
@@ -46,7 +47,7 @@ module Langfuse
     def generation(name: nil, start_time: nil, end_time: nil, completion_start_time: nil,
                    model: nil, model_parameters: nil, input: nil, output: nil, usage: nil,
                    metadata: nil, level: nil, status_message: nil, parent_observation_id: nil,
-                   version: nil, **kwargs)
+                   version: nil, prompt_name: nil, **kwargs)
       @client.generation(
         trace_id: @id,
         name: name,
@@ -63,6 +64,7 @@ module Langfuse
         status_message: status_message,
         parent_observation_id: parent_observation_id,
         version: version,
+        prompt_name: prompt_name,
         **kwargs
       )
     end

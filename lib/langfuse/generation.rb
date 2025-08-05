@@ -7,7 +7,7 @@ module Langfuse
     def initialize(client:, trace_id:, id: nil, name: nil, start_time: nil, end_time: nil,
                    completion_start_time: nil, model: nil, model_parameters: nil, input: nil,
                    output: nil, usage: nil, metadata: nil, level: nil, status_message: nil,
-                   parent_observation_id: nil, version: nil, **kwargs)
+                   parent_observation_id: nil, version: nil, environment: nil, prompt_name: nil, prompt_version: nil, **kwargs)
       @client = client
       @id = id || Utils.generate_id
       @trace_id = trace_id
@@ -25,6 +25,9 @@ module Langfuse
       @status_message = status_message
       @parent_observation_id = parent_observation_id
       @version = version
+      @environment = environment
+      @prompt_name = prompt_name
+      @prompt_version = prompt_version
       @kwargs = kwargs
 
       # Create the generation
@@ -33,7 +36,7 @@ module Langfuse
 
     def update(name: nil, end_time: nil, completion_start_time: nil, model: nil,
                model_parameters: nil, input: nil, output: nil, usage: nil, metadata: nil,
-               level: nil, status_message: nil, version: nil, **kwargs)
+               level: nil, status_message: nil, version: nil, environment: nil, prompt_name: nil, prompt_version: nil, **kwargs)
       @name = name if name
       @end_time = end_time if end_time
       @completion_start_time = completion_start_time if completion_start_time
@@ -46,6 +49,9 @@ module Langfuse
       @level = level if level
       @status_message = status_message if status_message
       @version = version if version
+      @environment = environment if environment
+      @prompt_name = prompt_name if prompt_name
+      @prompt_version = prompt_version if prompt_version
       @kwargs.merge!(kwargs)
 
       update_generation
@@ -63,7 +69,7 @@ module Langfuse
     end
 
     def span(name: nil, start_time: nil, end_time: nil, input: nil, output: nil,
-             metadata: nil, level: nil, status_message: nil, version: nil, **kwargs)
+             metadata: nil, level: nil, status_message: nil, version: nil, environment: nil, prompt_name: nil, **kwargs)
       @client.span(
         trace_id: @trace_id,
         name: name,
@@ -76,13 +82,15 @@ module Langfuse
         status_message: status_message,
         parent_observation_id: @id,
         version: version,
+        environment: environment,
+        prompt_name: prompt_name,
         **kwargs
       )
     end
 
     def generation(name: nil, start_time: nil, end_time: nil, completion_start_time: nil,
                    model: nil, model_parameters: nil, input: nil, output: nil, usage: nil,
-                   metadata: nil, level: nil, status_message: nil, version: nil, **kwargs)
+                   metadata: nil, level: nil, status_message: nil, version: nil, environment: nil, prompt_name: nil, **kwargs)
       @client.generation(
         trace_id: @trace_id,
         name: name,
@@ -99,6 +107,8 @@ module Langfuse
         status_message: status_message,
         parent_observation_id: @id,
         version: version,
+        environment: environment,
+        prompt_name: prompt_name,
         **kwargs
       )
     end
@@ -152,7 +162,10 @@ module Langfuse
         level: @level,
         status_message: @status_message,
         parent_observation_id: @parent_observation_id,
-        version: @version
+        version: @version,
+        environment: @environment,
+        prompt_name: @prompt_name,
+        prompt_version: @prompt_version
       }.merge(@kwargs).compact
     end
 

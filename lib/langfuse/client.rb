@@ -7,7 +7,7 @@ require 'concurrent'
 
 module Langfuse
   class Client
-    attr_reader :public_key, :secret_key, :host, :debug, :timeout, :retries, :flush_interval, :auto_flush
+    attr_reader :public_key, :secret_key, :host, :debug, :timeout, :retries, :flush_interval, :auto_flush, :environment
 
     def initialize(public_key: nil, secret_key: nil, host: nil, debug: false, timeout: 30, retries: 3,
                    flush_interval: nil, auto_flush: nil, environment: nil)
@@ -24,7 +24,6 @@ module Langfuse
                     else
                       auto_flush
                     end
-
       raise AuthenticationError, 'Public key is required' unless @public_key
       raise AuthenticationError, 'Secret key is required' unless @secret_key
 
@@ -35,7 +34,7 @@ module Langfuse
 
     # Trace operations
     def trace(id: nil, name: nil, user_id: nil, session_id: nil, version: nil, release: nil,
-              input: nil, output: nil, metadata: nil, tags: nil, timestamp: nil, **kwargs)
+              input: nil, output: nil, metadata: nil, tags: nil, timestamp: nil, prompt_name: nil, prompt_version: nil, **kwargs)
       Trace.new(
         client: self,
         id: id || Utils.generate_id,
@@ -50,6 +49,8 @@ module Langfuse
         metadata: metadata,
         tags: tags,
         timestamp: timestamp || Utils.current_timestamp,
+        prompt_name: prompt_name,
+        prompt_version: prompt_version,
         **kwargs
       )
     end
@@ -80,7 +81,7 @@ module Langfuse
     def generation(trace_id:, name: nil, start_time: nil, end_time: nil, completion_start_time: nil,
                    model: nil, model_parameters: nil, input: nil, output: nil, usage: nil,
                    metadata: nil, level: nil, status_message: nil, parent_observation_id: nil,
-                   version: nil, **kwargs)
+                   version: nil, prompt_name: nil, **kwargs)
       Generation.new(
         client: self,
         trace_id: trace_id,
@@ -98,6 +99,8 @@ module Langfuse
         status_message: status_message,
         parent_observation_id: parent_observation_id,
         version: version,
+        prompt_name: prompt_name,
+        environment: @environment,
         **kwargs
       )
     end
