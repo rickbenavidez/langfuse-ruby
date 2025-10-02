@@ -124,9 +124,15 @@ module Langfuse
       )
     end
 
-    def get_prompts
+    def get_prompts(label: "production", tag: nil, page: 1, limit: 10)
+      params = {}
+      params[:label] = label if label
+      params[:tag] = tag if tag
+      params[:page] = page if page
+      params[:limit] = limit if limit
+
       path = "/api/public/v2/prompts"
-      response_data = get(path).body['data']
+      response_data = get(path, params).body['data']
 
       prompts = []
       response_data.map do |prompt_data|
